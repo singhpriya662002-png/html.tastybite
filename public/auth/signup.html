@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signup - TastyBite Restaurant</title>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary: #ff9500;
+      --primary-hover: #e67e00;
+      --dark: #1a1a1a;
+      --light: #fffaf4;
+      --text: #333;
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --error: #e63946;
+      --success: #2a9d8f;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                  url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1500&q=80') no-repeat center center/cover;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .signup-container {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 40px;
+      border-radius: 20px;
+      width: 420px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      position: relative;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand-logo {
+      color: var(--primary);
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      letter-spacing: 0.5px;
+    }
+
+    h2 {
+      margin-bottom: 25px;
+      color: var(--dark);
+      font-weight: 600;
+      font-size: 22px;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #666;
+      margin-bottom: 5px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 11px 15px;
+      border: 1.5px solid #ddd;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 10px;
+      outline: none;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .input-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255, 149, 0, 0.15);
+      background: #fff;
+    }
+
+    .alert {
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 20px;
+      display: none;
+      line-height: 1.4;
+      text-align: left;
+    }
+
+    .alert-error {
+      background-color: rgba(230, 57, 70, 0.1);
+      color: var(--error);
+      border: 1px solid rgba(230, 57, 70, 0.2);
+    }
+
+    .alert-success {
+      background-color: rgba(42, 157, 143, 0.1);
+      color: var(--success);
+      border: 1px solid rgba(42, 157, 143, 0.2);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      background-color: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 6px rgba(255, 149, 0, 0.2);
+      margin-top: 5px;
+    }
+
+    .submit-btn:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(255, 149, 0, 0.3);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    p.switch-auth {
+      font-size: 14px;
+      margin-top: 25px;
+      color: #555;
+    }
+
+    p.switch-auth a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s;
+    }
+
+    p.switch-auth a:hover {
+      color: var(--primary-hover);
+      text-decoration: underline;
+    }
+
+    .back-home {
+      display: inline-block;
+      margin-top: 15px;
+      font-size: 13px;
+      color: #777;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .back-home:hover {
+      color: var(--dark);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="signup-container">
+    <div class="brand-logo">TastyBite</div>
+    <h2>Create Your Account</h2>
+
+    <div id="alert-box" class="alert"></div>
+
+    <form id="signup-form">
+      <div class="input-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="enter your name" required autocomplete="name">
+      </div>
+
+      <div class="input-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="enter your email" required autocomplete="email">
+      </div>
+      
+      <div class="input-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="at least 6 characters" required autocomplete="new-password">
+      </div>
+
+      <div class="input-group">
+        <label for="confirm-password">Confirm Password</label>
+        <input type="password" id="confirm-password" placeholder="confirm your password" required autocomplete="new-password">
+      </div>
+      
+      <button type="submit" class="submit-btn" id="submit-btn">Signup</button>
+    </form>
+
+    <p class="switch-auth">Already have an account? <a href="login.html">Login</a></p>
+    <a href="/" class="back-home">← Back to Restaurant Menu</a>
+  </div>
+
+  <script>
+    const signupForm = document.getElementById('signup-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const alertBox = document.getElementById('alert-box');
+
+    signupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirm-password').value;
+
+      // Local validations
+      if (password.length < 6) {
+        showAlert('error', 'Password must be at least 6 characters long.');
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        showAlert('error', 'Passwords do not match.');
+        return;
+      }
+
+      // Update button state
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Creating account...';
+      hideAlert();
+
+      try {
+        const response = await fetch('/api/auth/signup', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ name, email, password })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Signup failed. Please try again.');
+        }
+
+        showAlert('success', 'Account created successfully! Redirecting to login page...');
+        
+        // Redirect to login page after brief delay
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 1500);
+
+      } catch (err) {
+        showAlert('error', err.message);
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Signup';
+      }
+    });
+
+    function showAlert(type, message) {
+      alertBox.className = `alert alert-${type}`;
+      alertBox.textContent = message;
+      alertBox.style.display = 'block';
+    }
+
+    function hideAlert() {
+      alertBox.style.display = 'none';
+    }
+  </script>
+</body>
+</html>

@@ -3,91 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TastyBite Restaurant</title>
+  <title>TastyBite Restaurant - Order Online Delivery</title>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <style>
-    /* === CART STYLES === */
-    .cart-container {
-      position: fixed;
-      top: 80px;
-      right: 20px;
-      width: 300px;
-      background: #fff;
-      border: 2px solid #ff4d4d;
-      border-radius: 10px;
-      box-shadow: 0 0 10px rgba(0,0,0,0.2);
-      padding: 15px;
-      z-index: 1000;
-      max-height: 400px;
-      overflow-y: auto;
-    }
-
-    .cart-container h3 {
-      text-align: center;
-      margin-bottom: 10px;
-      color: #ff4d4d;
-    }
-
-    .cart-items p {
-      display: flex;
-      justify-content: space-between;
-      margin: 5px 0;
-      font-size: 14px;
-      border-bottom: 1px dashed #ccc;
-      padding-bottom: 5px;
-    }
-
-    .cart-total {
-      font-weight: bold;
-      margin-top: 10px;
-      text-align: center;
-      font-size: 16px;
-    }
-
-    .checkout-btn {
-      background: #ff4d4d;
-      color: #fff;
-      border: none;
-      padding: 10px;
-      width: 100%;
-      border-radius: 5px;
-      cursor: pointer;
-      font-size: 15px;
-      margin-top: 10px;
-    }
-
-    .checkout-btn:hover {
-      background: #ff1a1a;
-    }
-
-    .add-cart-btn {
-      background: #ff4d4d;
-      color: #fff;
-      border: none;
-      padding: 6px 10px;
-      margin-top: 5px;
-      border-radius: 5px;
-      cursor: pointer;
-      font-size: 14px;
-    }
-
-    .add-cart-btn:hover {
-      background: #ff1a1a;
-    }
-
-    .remove-btn {
-      background: none;
-      color: #ff4d4d;
-      border: none;
-      cursor: pointer;
-      font-size: 13px;
-    }
-
-    /* Keep cart fixed above footer */
-    footer {
-      margin-top: 100px;
-    }
-  </style>
 </head>
 
 <body>
@@ -95,11 +14,12 @@
   <header>
     <nav class="navbar">
       <h1 class="logo">TastyBite</h1>
-      <ul class="nav-links">
+      <ul class="nav-links" id="nav-links">
         <li><a href="#home">Home</a></li>
         <li><a href="#menu">Menu</a></li>
         <li><a href="#about">About</a></li>
-        <li><a href="account.html">Account</a></li>
+        <li><a href="#" id="history-nav-link" style="display: none;">My Orders</a></li>
+        <li id="auth-nav-item"><a href="auth/login.html" id="auth-link">Login</a></li>
       </ul>
     </nav>
   </header>
@@ -112,7 +32,6 @@
       <a href="#menu" class="btn">Explore Menu</a>
     </div>
   </section>
-  
 
   <!-- Menu Section -->
   <section id="menu" class="menu">
@@ -268,7 +187,7 @@
     <h3>Your Cart</h3>
     <div class="cart-items" id="cart-items"></div>
     <p class="cart-total" id="cart-total">Total: ₹0</p>
-    <button class="checkout-btn">Checkout</button>
+    <button class="checkout-btn" id="open-checkout-btn">Order Online Delivery</button>
   </div>
 
   <!-- About Section -->
@@ -293,43 +212,109 @@
     <p>© 2025 TastyBite Restaurant | All Rights Reserved</p>
   </footer>
 
-  <!-- Cart JavaScript -->
-  <script>
-    const cart = [];
-    const cartItemsContainer = document.getElementById("cart-items");
-    const cartTotal = document.getElementById("cart-total");
+  <!-- ============================================== -->
+  <!--               MODAL OVERLAYS                   -->
+  <!-- ============================================== -->
 
-    document.querySelectorAll(".add-cart-btn").forEach(button => {
-      button.addEventListener("click", () => {
-        const name = button.dataset.name;
-        const price = parseInt(button.dataset.price);
-        cart.push({ name, price });
-        updateCart();
-      });
-    });
+  <!-- 1. CHECKOUT MODAL -->
+  <div class="modal-overlay" id="checkout-modal">
+    <div class="modal-card">
+      <button class="close-modal-btn" onclick="closeModal('checkout-modal')">✖</button>
+      <h2>Checkout Details</h2>
+      
+      <div class="order-summary-box">
+        <h3>Order Summary</h3>
+        <div id="checkout-summary-items"></div>
+        <p class="summary-total" id="checkout-summary-total">Total: ₹0</p>
+      </div>
 
-    function updateCart() {
-      cartItemsContainer.innerHTML = "";
-      let total = 0;
+      <form id="checkout-form">
+        <div class="input-group">
+          <label for="checkout-phone">Contact Number</label>
+          <input type="tel" id="checkout-phone" placeholder="Enter 10-digit mobile number" required pattern="[0-9]{10}">
+        </div>
 
-      cart.forEach((item, index) => {
-        total += item.price;
-        const p = document.createElement("p");
-        p.innerHTML = `
-          ${item.name} 
-          <span>₹${item.price} 
-          <button class="remove-btn" onclick="removeItem(${index})">✖</button></span>
-        `;
-        cartItemsContainer.appendChild(p);
-      });
+        <div class="input-group">
+          <label for="checkout-address">Delivery Address</label>
+          <textarea id="checkout-address" placeholder="Flat/House No., Building, Street Name, Pincode" required rows="3"></textarea>
+        </div>
 
-      cartTotal.textContent = `Total: ₹${total}`;
-    }
+        <div class="payment-selection">
+          <label>Payment Method</label>
+          <div class="payment-options">
+            <label class="payment-option">
+              <input type="radio" name="payment" value="COD" checked>
+              <span>Cash on Delivery (COD)</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="payment" value="Card">
+              <span>Credit/Debit Card (Simulated)</span>
+            </label>
+          </div>
+        </div>
 
-    function removeItem(index) {
-      cart.splice(index, 1);
-      updateCart();
-    }
-  </script>
+        <button type="submit" class="place-order-btn">Place Order</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. ORDER TRACKER MODAL -->
+  <div class="modal-overlay" id="tracker-modal">
+    <div class="modal-card tracker-card">
+      <button class="close-modal-btn" onclick="closeModal('tracker-modal')">✖</button>
+      <h2>Live Order Tracker</h2>
+      
+      <div class="tracker-header">
+        <p>Order ID: <span id="tracker-order-id" class="highlight">-</span></p>
+        <p>Estimated Delivery: <span id="tracker-eta" class="highlight">30-40 mins</span></p>
+      </div>
+
+      <!-- Live Stepper Diagram -->
+      <div class="stepper-wrapper">
+        <div class="stepper-item" id="step-Placed">
+          <div class="step-counter">1</div>
+          <div class="step-name">Order Placed</div>
+        </div>
+        <div class="stepper-item" id="step-Preparing">
+          <div class="step-counter">2</div>
+          <div class="step-name">Preparing</div>
+        </div>
+        <div class="stepper-item" id="step-Out-for-Delivery">
+          <div class="step-counter">3</div>
+          <div class="step-name">On the Way</div>
+        </div>
+        <div class="stepper-item" id="step-Delivered">
+          <div class="step-counter">4</div>
+          <div class="step-name">Delivered</div>
+        </div>
+      </div>
+
+      <div class="tracker-summary">
+        <h3>Items</h3>
+        <ul id="tracker-items-list"></ul>
+        <p class="tracker-total" id="tracker-total-amount">Total: ₹0</p>
+      </div>
+
+      <div class="tracker-actions">
+        <button id="cancel-order-btn" class="cancel-order-btn">Cancel Order</button>
+        <p id="cancel-info-text" class="info-text">You can only cancel orders while in the "Order Placed" step.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. ORDER HISTORY MODAL -->
+  <div class="modal-overlay" id="history-modal">
+    <div class="modal-card history-card">
+      <button class="close-modal-btn" onclick="closeModal('history-modal')">✖</button>
+      <h2>My Order History</h2>
+      
+      <div class="history-list" id="history-list-container">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Main JavaScript File -->
+  <script src="script.js"></script>
 </body>
 </html>
